@@ -132,7 +132,8 @@ The ClinVar scripts expect, under `data/cv/`, the files `clinvar.vcf.gz` (GRCh38
 | `mfass_splice.py`, `mfass_spliceai.py`, `mfass_pangolin.py`, `mfass_mmsplice.py` | Score experimentally measured splicing variants (MFASS) with the splice-site models and MaxEntScan, and the SpliceAI, Pangolin and MMSplice comparisons |
 | `vexseq_splice.py`, `vexseq_specialized.py` | Score Vex-seq variants with the splice-site models and MaxEntScan, and the SpliceAI, Pangolin and MMSplice comparisons |
 | `enc_digest.py` | Summary of level selection on the peak-centred windows |
-| `summit_ensemble.py` | Pyramid ensemble and CNN branch against fine-tuned foundation models on the summit-centred windows |
+| `summit_ensemble.py` | Pyramid ensemble and CNN branch against fine-tuned foundation models on the summit-centred windows, with paired bootstrap intervals |
+| `interpret_motifs.py` | Interpretation of a linear model on the pyramid features: recovery of the consensus motif of the assayed factor, localization of the weight around the window center, and the consensus around the strongest position |
 | `anchor_check.py` | Intersect the benchmark histone-mark windows with ENCODE peaks to locate peak boundaries inside the windows |
 | `theory_background.py` | Simulation of the optimal bin width under overdispersed and clustered background |
 | `genomic_benchmarks.py` | Download the Genomic Benchmarks suite and write it in the task format |
