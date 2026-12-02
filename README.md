@@ -136,6 +136,9 @@ The ClinVar scripts expect, under `data/cv/`, the files `clinvar.vcf.gz` (GRCh38
 | `interpret_motifs.py` | Interpretation of a linear model on the pyramid features: recovery of the consensus motif of the assayed factor, localization of the weight around the window center, and the consensus around the strongest position |
 | `cofactor_screen.py`, `run_cofactor.sh` | Cofactor screen: motif of another factor in the weights of each factor, compared with ChIP-seq co-occupancy |
 | `audit_digest.py` | Position of the weight of the linear model for every task of a benchmark: concentration, center, left half and edges |
+| `promoter_check.py` | Per-position composition of the 2 classes of a task |
+| `theory_spread.py` | Positional spread of a factor motif around the summit against the bin width that the data select |
+| `lowdata.sh`, `lowdata_digest.py` | Accuracy and training time against the number of training sequences, for the pyramid and fine-tuned foundation models |
 | `anchor_check.py` | Intersect the benchmark histone-mark windows with ENCODE peaks to locate peak boundaries inside the windows |
 | `theory_background.py` | Simulation of the optimal bin width under overdispersed and clustered background |
 | `genomic_benchmarks.py` | Download the Genomic Benchmarks suite and write it in the task format |
