@@ -1,8 +1,8 @@
 # MaPSy test set of CAGI5 (Soemedi et al. 2017) scored with the pyramid splice-site models. usage: mapsy_splice.py [seeds=3]
 # The data are distributed by CAGI to registered users and are not part of this repository. Expects the answer file in
 # data/mapsy and the hg19 chromosomes in data/vex (vexseq_splice.py downloads them). Each mutation is placed in the
-# genome by locating its wild-type construct next to the annotated exon, on either strand; mutations whose construct
-# is not found, whose reference allele differs, or whose exon boundaries lack AG and GT are dropped. The scoring is
+# genome by locating its wild-type construct next to the annotated exon, on either strand (the construct omits the middle
+# of long exons, so its 2 parts are located separately); mutations whose construct is not found, whose reference allele differs, or whose exon boundaries lack AG and GT are dropped. The scoring is
 # that of vexseq_splice.py. Writes results/mapsy_scores.tsv and data/mapsy/mapsy_labels.tsv for mapsy_specialized.py
 # and mapsy_report.py.
 import sys, os, gzip, json, time, collections, urllib.request, numpy as np, cgr_features as PP
@@ -20,7 +20,8 @@ R = [l.rstrip('\n').rstrip('\r').split('\t') for l in open('data/mapsy/MaPsyCAGI
 G = {}
 for c in sorted(set(r[4].split(':')[0] for r in R[1:])):
     G[c] = ''.join(l.strip() for l in gzip.open('data/vex/%s.fa.gz' % c, 'rt') if l[0] != '>').upper()
-log('hg19 chromosomes', len(G)); open('data/mapsy/hg19_mapsy.fa', 'w').write(''.join('>%s\n%s\n' % (c, G[c]) for c in G))
+log('hg19 chromosomes', len(G))
+if not (os.path.exists('data/mapsy/hg19_mapsy.fa') and os.path.getsize('data/mapsy/hg19_mapsy.fa') > sum(len(v) for v in G.values())): open('data/mapsy/hg19_mapsy.fa', 'w').write(''.join('>%s\n%s\n' % (c, G[c]) for c in G))
 def fl(x):
     # allelic ratios can be infinite when one read count is zero; they are clipped to 10 in absolute value
     try: v = float(x)
@@ -34,18 +35,24 @@ for r in R[1:]:
     c = r[4].split(':')[0]; s1 = int(r[4].split(':')[1]); e1 = int(r[5].split(':')[1]); w = r[2].upper(); m = r[3].upper(); g = G[c]
     d = [i for i in range(min(len(w), len(m))) if w[i] != m[i]]
     if len(w) != len(m) or len(d) != 1: why['not one substitution'] += 1; continue
-    i = d[0]; lo = max(0, s1 - 600); reg = g[lo:e1 + 600]; hit = None
-    # the construct carries common primers at its ends, so inner segments of the sequence are located in the genome
-    for a, b in ((0, len(w)), (15, len(w) - 15), (25, len(w) - 25), (40, len(w) - 40), (60, len(w) - 60)):
-        q = w[a:b]
-        for sd, qq in (('+', q), ('-', rc(q))):
-            k = reg.find(qq)
-            if k >= 0 and reg.find(qq, k + 1) < 0: hit = (sd, lo + k + 1, a, b); break
-        if hit: break
+    i = d[0]; lo = max(0, s1 - 400); hi = min(len(g), e1 + 400); hit = None
+    # The construct has primers at both ends, and for exons that do not fit, the middle of the exon is left out, so
+    # the part before and the part after the gap are located separately and each is extended base by base.
+    for sd in '+-':
+        Tr = g[lo:hi] if sd == '+' else rc(g[lo:hi]); blocks = []
+        for a0, b0 in ((25, 65), (140, 175), (70, 100), (110, 140)):
+            k = Tr.find(w[a0:b0])
+            if k < 0 or Tr.find(w[a0:b0], k + 1) >= 0: continue
+            off = k - a0; x = a0
+            while x > 0 and 0 <= off + x - 1 and Tr[off + x - 1] == w[x - 1]: x -= 1
+            y = b0
+            while y < len(w) and off + y < len(Tr) and Tr[off + y] == w[y]: y += 1
+            blocks.append((x, y, off))
+        use = [bl for bl in blocks if bl[0] <= i < bl[1]]
+        if use and len(set(bl[2] for bl in use)) == 1: hit = (sd, use[0][2]); break
     if hit is None: why['construct not found near the exon'] += 1; continue
-    sd, g0, a, b = hit
-    # genomic position of construct index i: the located segment w[a:b] starts at g0 on the forward strand
-    pos = g0 + (i - a) if sd == '+' else g0 + (b - 1 - i)
+    sd, off = hit; t = off + i
+    pos = lo + t + 1 if sd == '+' else hi - t
     ref = w[i] if sd == '+' else w[i].translate(COMP); alt = m[i] if sd == '+' else m[i].translate(COMP)
     if not (0 < pos <= len(g)) or g[pos - 1] != ref: why['reference allele differs'] += 1; continue
     cand = [(s1 + da, e1 + de) for da in (0, -1, 1) for de in (0, -1, 1) if canon(c, sd, s1 + da, e1 + de)]
