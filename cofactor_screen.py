@@ -84,12 +84,27 @@ rs=np.random.RandomState(0); null=[]
 for _ in range(1000):
     pm=rs.permutation(len(F)); Ep=Ec[pm]; mm=~np.isnan(Ep)&~np.isnan(Oc)&~np.eye(len(F),dtype=bool); null.append(spearmanr(Ep[mm],Oc[mm])[0])
 print('permutation of the factors A: p=%.4f'%((np.sum(np.array(null)>=r2)+1)/1001.0))
-base=float(np.mean(Oc[m]>0.5)); out={'factors':F,'E':E.tolist(),'O':O.tolist(),'FP':FP.tolist(),'FN':FN.tolist(),'own':own,'spearman':r,'spearman_centered':r2}
+base=float(np.mean(Oc[m]>0.5)); out={'factors':F,'E':E.tolist(),'O':O.tolist(),'FP':FP.tolist(),'FN':FN.tolist(),'spearman':r,'spearman_centered':r2}
 for thr in (1.0,2.0,3.0):
     s=m&(Ec>thr)
     if s.sum(): print('pairs with centered enrichment > %.0f: %d, co-occupancy above the factor mean by > 0.5 in %.2f (all pairs %.2f), median fold of raw co-occupancy %.1f'%(thr,s.sum(),np.mean(Oc[s]>0.5),base,2**np.median(O[s])))
 pairs=sorted([(Ec[i,j],F[i],F[j],E[i,j],O[i,j],Oc[i,j],FP[i,j],FN[i,j]) for i in range(len(F)) for j in range(len(F)) if m[i,j]],reverse=True)
 print('strongest predicted pairs (A reads the motif of B): centered enrichment, enrichment, log2 co-occupancy, centered, share of A sites with B peak, share of negatives')
 for x in pairs[:40]: print('PAIR %-8s %-8s %5.2f %5.2f %5.2f %5.2f %.3f %.3f'%(x[1],x[2],x[0],x[3],x[4],x[5],x[6],x[7]))
+# pairs of unrelated motifs: the 5-mer scores of the motifs of A and B are weakly correlated, so B is not a relative of A
+SIM=np.full((len(F),len(F)),np.nan)
+for i,a in enumerate(F):
+    for j,b in enumerate(F):
+        if a.upper() in J and b.upper() in J: SIM[i,j]=np.corrcoef(SC[a.upper()],SC[b.upper()])[0,1]
+h=m&(SIM<0.2); print('pairs with unrelated motifs (correlation of 5-mer scores < 0.2)',int(h.sum()))
+if h.sum()>10:
+    rh,ph=spearmanr(Ec[h],Oc[h]); baseh=float(np.mean(Oc[h]>0.5)); print('unrelated motifs: Spearman after centering %.3f (p=%.1e)'%(rh,ph)); out['spearman_unrelated']=rh
+    for thr in (1.0,1.5,2.0):
+        s=h&(Ec>thr)
+        if s.sum(): print('unrelated motifs, centered enrichment > %.1f: %d pairs, co-occupancy above the factor mean by > 0.5 in %.2f (all such pairs %.2f), median fold of raw co-occupancy %.1f'%(thr,s.sum(),np.mean(Oc[s]>0.5),baseh,2**np.median(O[s])))
+    ph_=sorted([(Ec[i,j],F[i],F[j],E[i,j],O[i,j],Oc[i,j],FP[i,j],FN[i,j],SIM[i,j]) for i in range(len(F)) for j in range(len(F)) if h[i,j]],reverse=True)
+    for x in ph_[:40]: print('HPAIR %-8s %-8s %5.2f %5.2f %5.2f %5.2f %.3f %.3f sim %.2f'%(x[1],x[2],x[0],x[3],x[4],x[5],x[6],x[7],x[8]))
+    out['unrelated_pairs']=[list(map(lambda v: v if isinstance(v,str) else float(v),x)) for x in ph_[:200]]
+out['SIM']=SIM.tolist(); out['own_rank']={a:int(own[a][0]) for a in own}
 out['pairs']=[list(map(lambda v: v if isinstance(v,str) else float(v),x)) for x in pairs[:200]]
 json.dump(out,open('results/cofactor_%s.json'%TAG,'w'))
