@@ -1,4 +1,4 @@
-# Peak-centred windows from ENCODE ChIP-seq peaks with matched negatives. usage: encode_peaks.py [n_train_pos] [cell] [tag]
+# Peak-centred windows from ENCODE ChIP-seq peaks with matched negatives. usage: encode_peaks.py [n_train_pos] [cell] [tag] (set TARGETS=A,B,... for a list of transcription factors)
 # Without a tag: K562, negatives matched in GC content, tasks enc_<target> and encL_<target>. With a tag (e.g. c or h):
 # negatives matched in GC content (2% bins) and in the number of CpG dinucleotides, tasks <tag>enc_ and <tag>encL_;
 # positives whose bin cannot be matched are dropped so that the 2 classes keep the same composition.
@@ -10,6 +10,7 @@
 import sys, os, gzip, json, time, urllib.request, numpy as np
 NP = int(sys.argv[1]) if len(sys.argv) > 1 else 15000; CELL = sys.argv[2] if len(sys.argv) > 2 else 'K562'; TAG = sys.argv[3] if len(sys.argv) > 3 else ''; L = 1000; t0 = time.time(); rs = np.random.RandomState(0)
 HIS = ['H3K4me3', 'H3K27ac', 'H3K4me1', 'H3K4me2', 'H3K9ac', 'H3K36me3', 'H3K27me3', 'H3K9me3', 'H4K20me1', 'H2AFZ']; TF = ['CTCF', 'GATA1', 'REST', 'MAX'] if CELL == 'K562' else ['CTCF', 'HNF4A', 'REST', 'MAX']
+if os.environ.get('TARGETS'): HIS, TF = [], os.environ['TARGETS'].split(',')
 B = 'https://www.encodeproject.org'; os.makedirs('data/enc', exist_ok=True)
 def log(*a): print('[%5.0fs]' % (time.time() - t0), *a, flush=True)
 def get(u): return urllib.request.urlopen(urllib.request.Request(u, headers={'accept': 'application/json', 'User-Agent': 'python'}), timeout=120).read()

@@ -3,7 +3,8 @@
 # 1. Known-motif recovery: AUC of the whole-sequence 5-mer weights for separating 5-mers that match the
 #    consensus of the assayed factor (either strand) from all other 5-mers, and the 10 largest weights.
 # 2. Localization: share of the absolute weight of the 64-bin level in the 8 central bins (0.125 if uniform),
-#    and share of the single-position level within 31 nt of the window center.
+#    share of the same level in the left half (0.5 if symmetric), and share of the single-position level within
+#    31 nt of the window center. The json also stores the 1,024 whole-sequence 5-mer weights (w5).
 # 3. Consensus: around the position with the largest single-position weight, the preferred nucleotide at each position.
 import sys,json,time,itertools,numpy as np
 from sklearn.linear_model import LogisticRegression
@@ -58,8 +59,9 @@ else:
     res['top10']=[K5[i] for i in o[:10]]; res['bottom10']=[K5[i] for i in o[::-1][:10]]; line+=['top5mers',' '.join(res['top10'])]
 p64=np.abs(w[OFF[3]:OFF[4]]).reshape(64,64).sum(1); c64=float(p64[28:36].sum()/p64.sum())
 pL=np.abs(w[OFF[4]:OFF[5]]).reshape(L0,16).sum(1); c=L0//2; cL=float(pL[c-31:c+31].sum()/pL.sum()); pk=int(pL.argmax())
-res.update({'profile64':[float(x) for x in p64],'center_share_64':c64,'center_share_pos':cL,'uniform_share_pos':62.0/L0,'peak_pos':pk,'profile_pos':[float(x) for x in pL]})
-line+=['center64 %.3f'%c64,'centerpos %.3f (uniform %.3f)'%(cL,62.0/L0),'peak %d'%pk]
+left=float(p64[:32].sum()/p64.sum())
+res.update({'w5':[float(x) for x in w5],'left_share_64':left,'profile64':[float(x) for x in p64],'center_share_64':c64,'center_share_pos':cL,'uniform_share_pos':62.0/L0,'peak_pos':pk,'profile_pos':[float(x) for x in pL]})
+line+=['center64 %.3f'%c64,'left64 %.3f'%left,'centerpos %.3f (uniform %.3f)'%(cL,62.0/L0),'peak %d'%pk]
 W2=w[OFF[4]:OFF[5]].reshape(L0,16); cons=''
 for q in range(max(0,pk-12),min(L0-1,pk+10)):
     s=np.zeros(4)
