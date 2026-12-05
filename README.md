@@ -136,6 +136,10 @@ The ClinVar scripts expect, under `data/cv/`, the files `clinvar.vcf.gz` (GRCh38
 | `interpret_motifs.py` | Interpretation of a linear model on the pyramid features: recovery of the consensus motif of the assayed factor, localization of the weight around the window center, and the consensus around the strongest position |
 | `cofactor_screen.py`, `run_cofactor.sh` | Cofactor screen: motif of another factor in the weights of each factor, compared with ChIP-seq co-occupancy |
 | `audit_digest.py` | Position of the weight of the linear model for every task of a benchmark: concentration, center, left half and edges |
+| `promoter_check.py` | Class composition and position of the weight on the promoter tasks |
+| `theory_spread.py` | Spread of the motif position around the peak summit for each factor experiment, compared with the bin width of the level selected on validation data |
+| `lowdata.sh`, `lowdata_digest.py` | Training with 500, 2,000 and 8,000 sequences for the pyramid and for the fine-tuned foundation models, with training times, and the summary table |
+| `mapsy_splice.py`, `mapsy_specialized.py`, `mapsy_report.py`, `mapsy_check.py` | Locate MaPSy constructs on hg19, score the exonic variants with the splice-site models and MaxEntScan, add the SpliceAI, Pangolin and MMSplice comparisons, and report correlations with bootstrap intervals (`mapsy_check.py`). The MaPSy data are distributed by CAGI under a data use agreement and are not included |
 | `anchor_check.py` | Intersect the benchmark histone-mark windows with ENCODE peaks to locate peak boundaries inside the windows |
 | `theory_background.py` | Simulation of the optimal bin width under overdispersed and clustered background |
 | `genomic_benchmarks.py` | Download the Genomic Benchmarks suite and write it in the task format |
