@@ -41,5 +41,5 @@ for i,a in enumerate(F):
 C.sort(reverse=True); print('factors',len(F),'motifs',len(N),'profiled motifs',len(prof),'pairs',len(C))
 new=[c for c in C if c[6]<0.5 and not (c[4]>=0.2)]
 print('pairs with a motif unlike every profiled motif (similarity < 0.5) and unlike the motif of A (< 0.2):',len(new),'; centered enrichment > 1.5:',sum(c[0]>1.5 for c in new),'> 1:',sum(c[0]>1 for c in new))
-for c in new[:60]: print('CAND %-8s %-16s %5.2f %5.2f simA %5.2f nearest %-8s %.2f'%c)
+for c in new[:60]: print('CAND %-8s %-16s %5.2f %5.2f simA %5.2f nearest %-8s %.2f'%(c[1],c[2],c[0],c[3],c[4],c[5],c[6]))
 json.dump({'all':C[:3000],'new':new[:500]},open('results/cofactor_novel_%s.json'%TAG,'w'))
