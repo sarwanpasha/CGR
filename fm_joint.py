@@ -6,7 +6,7 @@
 # fm_finetune.py. Writes results/fmjoint_<model>_<task>_s<seed>.{json,npy}.
 import sys,os,time,json,math,numpy as np
 import torch,torch.nn as nn
-from transformers import AutoTokenizer,AutoModel
+from transformers import AutoTokenizer,AutoModel,AutoModelForMaskedLM
 from sklearn.metrics import matthews_corrcoef,accuracy_score,f1_score
 try: import P as PP
 except ImportError: import cgr_features as PP
@@ -25,10 +25,10 @@ tri=np.where(~va)[0]; vai=np.where(va)[0]
 tok=AutoTokenizer.from_pretrained(NAME,trust_remote_code=True)
 class Joint(nn.Module):
     def __init__(s):
-        super().__init__(); s.fm=AutoModel.from_pretrained(NAME,trust_remote_code=True); H=s.fm.config.hidden_size
+        super().__init__(); s.fm=(AutoModelForMaskedLM if M.startswith('ntv2') else AutoModel).from_pretrained(NAME,trust_remote_code=True); H=s.fm.config.hidden_size
         s.proj=nn.Sequential(nn.Linear(D,256),nn.ReLU(),nn.Dropout(0.3)); s.drop=nn.Dropout(0.1); s.out=nn.Linear(H+256,C)
     def forward(s,ids,am,x):
-        o=s.fm(input_ids=ids,attention_mask=am); h=o[0] if isinstance(o,(tuple,list)) else o.last_hidden_state
+        o=s.fm(input_ids=ids,attention_mask=am,**({'output_hidden_states':True} if M.startswith('ntv2') else {})); h=o.hidden_states[-1] if M.startswith('ntv2') else (o[0] if isinstance(o,(tuple,list)) else o.last_hidden_state)
         m=am.unsqueeze(-1).to(h.dtype); e=(h*m).sum(1)/m.sum(1).clamp(min=1)
         return s.out(torch.cat([s.drop(e),s.proj(x)],1))
 model=Joint().to(dev); npar=sum(p.numel() for p in model.parameters()); print('loaded %s %.1fM params, L=%d, train %d, pyramid features %d'%(NAME,npar/1e6,L0,len(tri),D),flush=True)
