@@ -133,6 +133,7 @@ The ClinVar scripts expect, under `data/cv/`, the files `clinvar.vcf.gz` (GRCh38
 | `vexseq_splice.py`, `vexseq_specialized.py` | Score Vex-seq variants with the splice-site models and MaxEntScan, and the SpliceAI, Pangolin and MMSplice comparisons |
 | `enc_digest.py` | Summary of level selection on the peak-centred windows |
 | `summit_ensemble.py` | Pyramid ensemble and CNN branch against fine-tuned foundation models on the summit-centred windows, with paired bootstrap intervals |
+| `fusion_all.py` | Ensemble of all fine-tuned runs of DNABERT-2 and NT-v2 with and without the pyramid as a third member, per task, with paired bootstrap intervals of the gain |
 | `interpret_motifs.py` | Interpretation of a linear model on the pyramid features: recovery of the consensus motif of the assayed factor, localization of the weight around the window center, and the consensus around the strongest position |
 | `cofactor_screen.py`, `run_cofactor.sh` | Cofactor screen: motif of another factor in the weights of each factor, compared with ChIP-seq co-occupancy |
 | `cofactor_novel.py`, `cofactor_seqcheck.py` | Candidate partners among the JASPAR motifs of factors outside the screen, and their sequence evidence in the bound windows: occurrence against unbound windows, preferred spacing and overlap with the motif of the assayed factor |
