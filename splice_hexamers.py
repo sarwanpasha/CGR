@@ -5,7 +5,14 @@
 #     (6-mer, ESRseq score of Ke et al. 2011) is present, the comparison with that table; (3) the GCATG element.
 # Writes results/splice_records.json (variants with their 11-nt context) and results/splice_hexamers.json.
 import csv,gzip,json,glob,os,itertools,collections,numpy as np
-from scipy.stats import spearmanr,binomtest
+from scipy.stats import spearmanr
+try:
+    from scipy.stats import binomtest
+except ImportError:  # scipy before 1.7
+    from scipy.stats import binom_test as _bt
+    class _R(object):
+        def __init__(self,p): self.pvalue=p
+    def binomtest(k,n,p): return _R(_bt(k,n,p))
 CP=str.maketrans('ACGT','TGCA'); rc=lambda s: s.translate(CP)[::-1]
 def genome(path,want):
     G={}; cur=None; buf=[]; op=gzip.open if path.endswith('.gz') else open
