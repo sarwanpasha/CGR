@@ -151,6 +151,14 @@ The ClinVar scripts expect, under `data/cv/`, the files `clinvar.vcf.gz` (GRCh38
 | `theory_resolution_law.py` | Constants of the bin-width analysis |
 | `synthetic_optimal_width.py`, `synthetic_pyramid_efficiency.py`, `synthetic_strand.py` | Simulations that check the analysis |
 
+| `pyrx.py` | Pyramid network over the levels `base`, `r2` and `k6` with optional strand-mirror training, a fixed validation split and stored validation probabilities |
+| `px_digest.py` | Selection among the pyramid runs on the validation split, and the test tables with paired bootstrap intervals |
+| `fm_joint.py` | Fine-tuning of a foundation model with the pyramid features concatenated to its pooled embedding |
+| `joint_digest.py` | Joint fine-tuning against plain fine-tuning, per model and task, with paired bootstrap intervals |
+| `hist_motifs.py` | Factor motifs in the linear readout of each histone mark, centered across the marks |
+| `pou_check.py` | Model-free check of those motif associations: motif scans of the peak windows against their matched negatives, against the other marks, and split by overlap with an H3K4me3 window |
+| `splice_position.py` | Position of the exonic 5-mer effects along the exon, with split-half reliability |
+| `splice_hexamers.py` | Exonic 6-mer effects against measured splicing changes and against published ESRseq scores |
 ## License
 
 MIT
