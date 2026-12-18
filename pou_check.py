@@ -10,7 +10,7 @@
 import sys,os,json,itertools,numpy as np
 from multiprocessing import Pool
 PRE=sys.argv[2] if len(sys.argv)>2 else 'enc_H'
-NS=int(os.environ.get('NS','3000')); NPROC=int(os.environ.get('NPROC','36')); rs=np.random.RandomState(0)
+FAM=os.environ.get('FAM','POU').split(','); NS=int(os.environ.get('NS','3000')); NPROC=int(os.environ.get('NPROC','36')); rs=np.random.RandomState(0)
 LUT=np.full(256,4,np.uint8)
 for i,ch in enumerate('ACGT'): LUT[ord(ch)]=i; LUT[ord(ch.lower())]=i
 def read_fna(p):
@@ -106,19 +106,20 @@ def job(n):
     return n,out
 if __name__=='__main__':
     P=Pool(NPROC); R=dict(P.map(job,NAMES,chunksize=4)); P.close()
-    fam=lambda n: ('POU' in n or n.startswith('OCT'))
+    fam=lambda n: any(f in n for f in FAM)
     print('motifs',len(R),'marks',len(tasks),flush=True)
     for t in tasks:
         o=sorted(R,key=lambda n:-R[n][t][0])
         pou=[n for n in NAMES if fam(n)]; rk=[o.index(n)+1 for n in pou]
+        if not pou: pou=[NAMES[0]]; rk=[o.index(NAMES[0])+1]
         print('POUCHK %-16s top: %s'%(t,' '.join('%s(%.3f)'%(n,R[n][t][0]) for n in o[:10])),flush=True)
         print('    vs other marks top: %s'%' '.join('%s(%.3f)'%(n,R[n][t][3]) for n in sorted(R,key=lambda n:-R[n][t][3])[:10]),flush=True)
-        print('    POU family n %d mean AUC %.3f best %s(%.3f) median rank %d of %d'%(len(pou),float(np.mean([R[n][t][0] for n in pou])),max(pou,key=lambda n:R[n][t][0]),max(R[n][t][0] for n in pou),int(np.median(rk)),len(o)),flush=True)
+        print('    family %s n %d mean AUC %.3f best %s(%.3f) median rank %d of %d'%('+'.join(FAM),len(pou),float(np.mean([R[n][t][0] for n in pou])),max(pou,key=lambda n:R[n][t][0]),max(R[n][t][0] for n in pou),int(np.median(rk)),len(o)),flush=True)
     if biv is not None and k27:
         t=k27[0]; co,la,sq=D[t]; ip=SUB[t][2]; bb=biv[ip]
         print('POUCHK bivalency split for %s: %d bivalent, %d not'%(t,int(bb.sum()),int((~bb).sum())),flush=True)
-        for n in sorted([x for x in NAMES if fam(x)],key=lambda x:-R[x][t][0])[:6]:
+        for n in sorted([x for x in NAMES if fam(x)] or NAMES[:1],key=lambda x:-R[x][t][0])[:6]:
             a,b=LO[n]; sp=np.maximum(best(SUB[t][0],a),best(SUB[t][0],b)); sn=np.maximum(best(SUB[t][1],a),best(SUB[t][1],b))
             y=np.concatenate([np.ones(int((~bb).sum())),np.zeros(len(sn))]); x=np.concatenate([sp[~bb],sn])
             print('    %-18s AUC all %.3f | non-bivalent only %.3f | bivalent only %.3f'%(n,R[n][t][0],auc(x,y),auc(np.concatenate([sp[bb],sn]),np.concatenate([np.ones(int(bb.sum())),np.zeros(len(sn))]))),flush=True)
-    json.dump({'marks':tasks,'auc':{n:{t:R[n][t] for t in tasks} for n in NAMES}},open('results/pou_check.json','w'))
+    json.dump({'marks':tasks,'auc':{n:{t:R[n][t] for t in tasks} for n in NAMES}},open(os.environ.get('OUT','results/pou_check_%s.json'%os.path.basename(sys.argv[1]).split('.')[0]),'w'))
