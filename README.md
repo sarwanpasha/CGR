@@ -157,6 +157,7 @@ The ClinVar scripts expect, under `data/cv/`, the files `clinvar.vcf.gz` (GRCh38
 | `joint_digest.py` | Joint fine-tuning against plain fine-tuning, per model and task, with paired bootstrap intervals |
 | `hist_motifs.py` | Factor motifs in the linear readout of each histone mark, centered across the marks |
 | `pou_check.py` | Model-free check of those motif associations: motif scans of the peak windows against their matched negatives, against the other marks, and split by overlap with an H3K4me3 window |
+| `peak_overlap.py` | Overlap of factor ChIP-seq peaks with the windows of each histone mark and of the Polycomb subunits, against the matched negative windows, with odds ratios and Fisher exact tests |
 | `splice_position.py` | Position of the exonic 5-mer effects along the exon, with split-half reliability |
 | `splice_hexamers.py` | Exonic 6-mer effects against measured splicing changes and against published ESRseq scores |
 ## License
