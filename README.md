@@ -159,6 +159,8 @@ The ClinVar scripts expect, under `data/cv/`, the files `clinvar.vcf.gz` (GRCh38
 | `pou_check.py` | Model-free check of those motif associations: motif scans of the peak windows against their matched negatives, against the other marks, and split by overlap with an H3K4me3 window |
 | `peak_overlap.py` | Overlap of factor ChIP-seq peaks with the windows of each histone mark and of the Polycomb subunits, against the matched negative windows, with odds ratios and Fisher exact tests |
 | `geo_peaks.py` | Peak files from a GEO supplementary archive lifted from hg19 to GRCh38 with a chain file and written in the form `peak_overlap.py` reads (used for HIF-1alpha ChIP-seq of hypoxic K562 cells, GSE142865) |
+| `cv_timesplit.py` | Time-split check of the splice-site variant scores: ClinVar variants that were of uncertain significance in an earlier release and have since been classified, scored separately from variants that were already classified |
+| `gwas_motif.py` | Enrichment of GWAS Catalog variants for red blood cell traits and for liver and lipid traits in enhancer-mark windows with and without the lineage motif, against all other traits and against the matched negative windows |
 | `splice_position.py` | Position of the exonic 5-mer effects along the exon, with split-half reliability |
 | `splice_hexamers.py` | Exonic 6-mer effects against measured splicing changes and against published ESRseq scores |
 ## License
