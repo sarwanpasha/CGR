@@ -162,6 +162,7 @@ The ClinVar scripts expect, under `data/cv/`, the files `clinvar.vcf.gz` (GRCh38
 | `cv_timesplit.py` | Time-split check of the splice-site variant scores: ClinVar variants that were of uncertain significance in an earlier release and have since been classified, scored separately from variants that were already classified |
 | `gwas_motif.py` | Enrichment of GWAS Catalog variants for red blood cell traits and for liver and lipid traits in enhancer-mark windows with and without the lineage motif, against all other traits and against the matched negative windows |
 | `sigma_family.py` | Spread of each factor motif around the binding summit compared between cell lines for shared factors and across DNA-binding-domain families |
+| `sigma_ctrl.py` | Control for the motif-spread comparison: centered spread from a Gaussian plus uniform fit, with matrix information content, length, hit fraction and centered weight removed |
 | `k36_splice.py` | Annotated exon ends and E-box occurrences at 5 prime splice sites in histone-mark windows against the matched negatives |
 | `splice_position.py` | Position of the exonic 5-mer effects along the exon, with split-half reliability |
 | `splice_hexamers.py` | Exonic 6-mer effects against measured splicing changes and against published ESRseq scores |
