@@ -166,6 +166,7 @@ The ClinVar scripts expect, under `data/cv/`, the files `clinvar.vcf.gz` (GRCh38
 | `pair_grammar.py` | Screen for fixed-spacing motif pairs around bound factor motifs: every JASPAR matrix scanned around each anchor, spikes replicated between cell lines |
 | `clin_motif.py` | Non-coding ClinVar single-nucleotide variants inside bound factor motifs, scored by the change in log-odds |
 | `mpra_motif.py` | Motif loss against saturation-mutagenesis reporter data and reporter effects of the ClinVar variants found by `clin_motif.py` |
+| `fm_motif.py` | Fine-mapped trait variants inside bound factor motifs against reporter allelic skews (supplementary tables of Siraj et al.), with a liftover from GRCh37 and a control in the unbound windows |
 | `k36_splice.py` | Annotated exon ends and E-box occurrences at 5 prime splice sites in histone-mark windows against the matched negatives |
 | `splice_position.py` | Position of the exonic 5-mer effects along the exon, with split-half reliability |
 | `splice_hexamers.py` | Exonic 6-mer effects against measured splicing changes and against published ESRseq scores |
